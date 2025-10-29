@@ -1,14 +1,18 @@
-import { Navigate, Outlet } from "react-router-dom";
+import React from "react";
 import { useAuth } from "../context/AuthContext";
+import { Navigate, Outlet } from "react-router-dom";
 
-export function ProtectedRoute() {
+const ProtectedRoute = () => {
+  // Get the authentication state from our context
   const { isAuthenticated } = useAuth();
 
   if (!isAuthenticated) {
-    // Redirect to the login page if not authenticated
+    // If not logged in, redirect them to the login page
     return <Navigate to="/login" replace />;
   }
 
-  // If authenticated, render the child route (e.g., SubmitReportPage)
+  // If logged in, show the child route (e.g., Home, HarvestForm)
   return <Outlet />;
-}
+};
+
+export default ProtectedRoute;

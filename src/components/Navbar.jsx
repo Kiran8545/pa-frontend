@@ -1,70 +1,87 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext"; // <-- 1. IMPORT
 
-function Navbar() {
-  // --- 2. GET AUTH STATE AND FUNCTIONS ---
-  const { isAuthenticated, logout } = useAuth();
+const Navbar = () => {
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout(); // Clears token from localStorage
-    navigate("/login"); // Redirects to login page
+  // Add your real logout logic here
+  const handleLogout = (e) => {
+    e.preventDefault();
+    console.log("Logout clicked");
+    // Example:
+    // localStorage.removeItem('token');
+    // navigate('/login');
   };
 
-  // --- 3. DEFINE SHARED STYLES ---
+  const navStyle = {
+    display: "flex",
+    justifyContent: "center", // Centers the links
+    alignItems: "center",
+    backgroundColor: "#2F5233", // Dark green from your new design
+    padding: "1rem",
+    color: "white",
+    boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+  };
+
   const linkStyle = {
     color: "white",
+    margin: "0 15px", // Spacing between links
     textDecoration: "none",
-    fontWeight: "bold",
+    fontWeight: "500",
+    fontSize: "1rem",
+    padding: "8px 12px",
+    borderRadius: "4px",
+    transition: "background-color 0.2s",
   };
 
-  const buttonStyle = {
-    ...linkStyle,
-    background: "none",
-    border: "none",
-    cursor: "pointer",
-    padding: 0,
-    fontFamily: "inherit", // Make it look like the links
-    fontSize: "inherit", // Make it look like the links
+  const hoverStyle = (e) => {
+    e.target.style.backgroundColor = "#244027"; // Darker green on hover
+  };
+
+  const unHoverStyle = (e) => {
+    e.target.style.backgroundColor = "transparent";
   };
 
   return (
-    <nav
-      style={{
-        backgroundColor: "#2E8B57", // Your original style
-        padding: "15px",
-        display: "flex",
-        justifyContent: "center",
-        gap: "30px",
-      }}
-    >
-      <Link to="/" style={linkStyle}>
-        Home
-      </Link>
-
-      {/* --- 4. SHOW LINKS BASED ON AUTH --- */}
-      {isAuthenticated ? (
-        // --- USER IS LOGGED IN ---
-        <>
-          <Link to="/report-harvest" style={linkStyle}>
-            Report Harvest
-          </Link>
-          <Link to="/my-history" style={linkStyle}>
-            My History
-          </Link>
-          <button onClick={handleLogout} style={buttonStyle}>
-            Logout
-          </button>
-        </>
-      ) : (
-        // --- USER IS LOGGED OUT ---
-        <Link to="/login" style={linkStyle}>
-          Login
+    <nav style={navStyle}>
+      {/* The "Hunter's Portal" title is gone in the new design, only links */}
+      <div>
+        <Link
+          to="/"
+          style={linkStyle}
+          onMouseEnter={hoverStyle}
+          onMouseLeave={unHoverStyle}
+        >
+          Home
         </Link>
-      )}
+        <Link
+          to="/report-harvest"
+          style={linkStyle}
+          onMouseEnter={hoverStyle}
+          onMouseLeave={unHoverStyle}
+        >
+          Report Harvest
+        </Link>
+        <Link
+          to="/my-history"
+          style={linkStyle}
+          onMouseEnter={hoverStyle}
+          onMouseLeave={unHoverStyle}
+        >
+          My History
+        </Link>
+        <a
+          href="/logout"
+          onClick={handleLogout}
+          style={linkStyle}
+          onMouseEnter={hoverStyle}
+          onMouseLeave={unHoverStyle}
+        >
+          Logout
+        </a>
+      </div>
     </nav>
   );
-}
+};
 
 export default Navbar;
