@@ -1,23 +1,29 @@
-import axios from "axios";
+// src/services/harvestService.js
+import apiClient from "../api/axiosConfig";
 
-const API_URL = "http://localhost:8090/api/harvest";
-
-const getAuthHeaders = () => {
-  const token = localStorage.getItem("token");
-  if (!token) return {};
-  return {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-  };
+// ✅ Submit a new harvest report
+export const submitHarvest = (harvestData) => {
+  console.log("Submitting harvest with token:", localStorage.getItem("token"));
+  return apiClient.post("/harvest", harvestData);
 };
 
-export const submitHarvest = (harvestData) =>
-  axios.post(API_URL, harvestData, getAuthHeaders());
-export const getMyHarvestHistory = () =>
-  axios.get(`${API_URL}/my-reports`, getAuthHeaders());
-export const updateHarvest = (reportId, harvestData) =>
-  axios.put(`${API_URL}/${reportId}`, harvestData, getAuthHeaders());
-export const deleteHarvest = (reportId) =>
-  axios.delete(`${API_URL}/${reportId}`, getAuthHeaders());
+// ✅ Get the logged-in user's harvest history
+export const getMyHarvestHistory = () => {
+  console.log(
+    "Fetching harvest history with token:",
+    localStorage.getItem("token")
+  );
+  return apiClient.get("/harvest");
+  // If your backend uses /harvest/my-reports, use:
+  // return apiClient.get("/harvest/my-reports");
+};
+
+// ✅ Update a harvest report
+export const updateHarvest = (reportId, harvestData) => {
+  return apiClient.put(`/harvest/${reportId}`, harvestData);
+};
+
+// ✅ Delete a harvest report
+export const deleteHarvest = (reportId) => {
+  return apiClient.delete(`/harvest/${reportId}`);
+};

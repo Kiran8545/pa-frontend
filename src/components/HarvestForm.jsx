@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { submitHarvest } from "../services/harvestService";
 import { useNavigate } from "react-router-dom";
 import "./HarvestForm.css"; // Import the new CSS file
+import { useAuth } from "../context/AuthContext";
 
 // Helper function to get today's date in YYYY-MM-DD format
 const getTodayDate = () => {
@@ -11,6 +12,7 @@ const getTodayDate = () => {
 
 const HarvestForm = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [formData, setFormData] = useState({
     harvestDate: getTodayDate(),
     harvestTime: "", // <-- ADDED
@@ -26,6 +28,10 @@ const HarvestForm = () => {
     licenseTagNumber: "", // <-- ADDED
     additionalNotes: "",
   });
+  if (!user) {
+  return <p style={{ padding: "20px" }}>Loading user info...</p>;
+}
+
   const [error, setError] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);

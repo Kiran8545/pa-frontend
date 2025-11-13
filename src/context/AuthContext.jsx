@@ -1,65 +1,85 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { login as loginService } from "../services/authService"; // 1. Import your service
+import { login as loginService } from "../services/authService";
+import apiClient from "../api/axiosConfig";
 
-// Create the context
 const AuthContext = createContext(null);
 
-// Create the provider component
 export function AuthProvider({ children }) {
-  // 2. Store a 'user' object instead of just a token
   const [user, setUser] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  // 🔹 On app load, check for user data
+  // 🔹 Restore session from localStorage on app load
   useEffect(() => {
     const token = localStorage.getItem("token");
-    const username = localStorage.getItem("username"); // <-- Also get username
-    if (token && username) {
-      setUser({ token, username });
+    const role = localStorage.getItem("role");
+    const username = localStorage.getItem("username");
+
+    if (token && role && username) {
+      setUser({ token, role, username });
+      setIsAuthenticated(true); // ✅ Ensure isAuthenticated syncs correctly
+    } else {
+      setIsAuthenticated(false);
     }
+
+    setLoading(false); // ✅ Always end loading phase
   }, []);
 
-  // 🔹 Login handler - now performs the API call
+  // 🔹 Login handler
   const login = async (credentials) => {
     try {
-      // 3. Call your auth service
-      // We expect the backend to return { token: "...", username: "..." }
       const response = await loginService(credentials);
+      const { token, email, roles } = response.data;
 
-      const { token, username } = response.data;
+      const role =
+        roles && roles.length > 0 ? roles[0].replace("ROLE_", "") : "USER";
 
-      // 4. Store both token and username
+      // Save to localStorage
       localStorage.setItem("token", token);
-      localStorage.setItem("username", username);
-      setUser({ token, username });
+      localStorage.setItem("role", role);
+      localStorage.setItem("username", email);
 
-      navigate("/"); // Redirect to home page (or /report-harvest if you prefer)
+      // Update context state
+      setUser({ token, role, username: email });
+      setIsAuthenticated(true);
+
+      // Redirect based on role
+      if (role === "ADMIN") {
+        navigate("/admin");
+      } else {
+        navigate("/");
+      }
     } catch (error) {
       console.error("Login failed:", error);
-      // Let the login page handle the error display
       throw new Error("Login failed. Please check your credentials.");
+    } finally {
+      setLoading(false); // ✅ Ensure loading ends after login attempt
     }
   };
 
-  // 🔹 Logout handler - clears all user data
+  // 🔹 Logout handler
   const logout = () => {
     setUser(null);
+    setIsAuthenticated(false);
     localStorage.removeItem("token");
-    localStorage.removeItem("username"); // <-- Also remove username
+    localStorage.removeItem("role");
+    localStorage.removeItem("username");
     navigate("/login");
   };
 
-  // 🔹 Provide these values to the rest of the app
+  // 🔹 Provide values to the app
   const value = {
-    user, // <-- Pass the full user object
+    user,
+    isAuthenticated,
+    loading,
     login,
     logout,
-    isAuthenticated: !!user, // <-- Check if user object exists
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-// Custom hook to access auth context easily
+// Custom hook
 export const useAuth = () => useContext(AuthContext);

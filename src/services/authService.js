@@ -1,7 +1,7 @@
 import axios from "axios";
 
 // Your Spring Boot backend login endpoint
-const API_URL = "http://localhost:8090/auth/login";
+const API_URL = "http://localhost:8090/api/auth/login";
 
 /**
  * Logs in the user and returns a token.

@@ -1,27 +1,28 @@
 import React from "react";
-import { Routes, Route, Outlet } from "react-router-dom";
+import { Routes, Route, Outlet, Navigate } from "react-router-dom";
 
-// Import all your components
+// ... (all your imports are correct)
+import AdminDashboard from "./admin/AdminDashboard";
+import AdminAnalytics from "./admin/AdminAnalytics";
+import AdminUsers from "./admin/AdminUsers";
+import AdminHarvests from "./admin/AdminHarvests";
+import Register from "./components/Register";
 import HarvestForm from "./components/HarvestForm";
 import HarvestHistory from "./components/HarvestHistory";
-import Login from "./components/Login"; // <-- Import new Login page
-import Header from "./components/Header"; // <-- Import new Header
-import ProtectedRoute from "./components/ProtectedRoute"; // <-- Import new guard
+import Login from "./components/Login";
+import Header from "./components/Header";
+import ProtectedRoute from "./components/ProtectedRoute";
 
-/**
- * This is a new "layout" component.
- * It ensures that logged-in users see the Header and then the content.
- */
+// ... (Your ProtectedLayout and Home components are perfect)
 const ProtectedLayout = () => (
   <>
     <Header />
     <div style={{ padding: "20px" }}>
-      <Outlet /> {/* Child routes like Home, HarvestForm will render here */}
+      <Outlet />
     </div>
   </>
 );
 
-// Kept your existing Home component
 const Home = () => (
   <div style={{ textAlign: "center", marginTop: "50px" }}>
     <h1>Welcome to Hunter's Reporting Portal</h1>
@@ -29,28 +30,51 @@ const Home = () => (
   </div>
 );
 
+/**
+ * Main App component
+ */
 function App() {
   return (
     <Routes>
-      {/* ROUTE 1: PUBLIC
-        The login page is the only public route.
-      */}
+      {/* --- PUBLIC ROUTES --- */}
+      {/* Group all public routes together */}
       <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
 
-      {/* ROUTE 2: PROTECTED
-        This parent route uses your new ProtectedRoute.
-        If you are not logged in, it will redirect you to "/login".
-      */}
-      <Route element={<ProtectedRoute />}>
-        {/* If you ARE logged in, it will show the ProtectedLayout 
-          (which is your new Header) and all the child routes.
-        */}
+      {/* --- SHARED PROTECTED ROUTES (for Users & Admins) --- */}
+      {/*
+       * ✅ THE FIX IS HERE:
+       * We now allow both "USER" and "ADMIN" to access the
+       * main ProtectedLayout (Home, Report, History).
+       * This fixes the infinite redirect loop for Admins.
+       */}
+      <Route element={<ProtectedRoute allowedRoles={["USER", "ADMIN"]} />}>
         <Route element={<ProtectedLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/report-harvest" element={<HarvestForm />} />
           <Route path="/my-history" element={<HarvestHistory />} />
         </Route>
       </Route>
+
+      {/* --- ADMIN-ONLY PROTECTED ROUTES --- */}
+      {/* This block was already correct.
+          It ensures only "ADMIN" can access /admin/* routes.
+        */}
+      <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+        <Route path="/admin" element={<AdminDashboard />}>
+          <Route index element={<AdminAnalytics />} />
+          <Route path="overview" element={<AdminAnalytics />} />
+          <Route path="harvests" element={<AdminHarvests />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="*" element={<Navigate to="/admin" replace />} />
+        </Route>
+      </Route>
+
+      {/* --- CATCH-ALL ROUTE --- */}
+      {/* Any unknown path redirects to the home page.
+          This must be the LAST route.
+        */}
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

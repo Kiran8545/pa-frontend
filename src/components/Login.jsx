@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import "./Login.css"; // We will create this file next
+import { useNavigate } from "react-router-dom";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -8,6 +9,7 @@ const Login = () => {
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const { login } = useAuth();
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -71,7 +73,13 @@ const Login = () => {
 
         <div className="login-footer">
           <a href="#">Forgot Password?</a>
-          <a href="#">Create New Account</a>
+          <button
+            type="button"
+            className="register-btn"
+            onClick={() => navigate("/register")}
+          >
+            Register
+          </button>
           <a href="#">Help & Support</a>
         </div>
       </div>

@@ -1,26 +1,19 @@
 import axios from "axios";
 
-// 1. Create the axios instance
 const apiClient = axios.create({
-  // Your docker-compose.yml exposes the backend on port 8090
-  baseURL: "http://localhost:8090",
+  baseURL: "http://localhost:8090/api",
 });
 
-// 2. Create an interceptor to add the token to every request
+// ✅ Automatically add JWT token from localStorage
 apiClient.interceptors.request.use(
   (config) => {
-    // Get the token from local storage
-    const token = localStorage.getItem("authToken");
-
+    const token = localStorage.getItem("token");
     if (token) {
-      // If the token exists, add it to the Authorization header
-      config.headers["Authorization"] = `Bearer ${token}`;
+      config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
 export default apiClient;

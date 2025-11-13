@@ -145,3 +145,24 @@
   font-size: 0.9rem;
   text-align: center;
 }
+.redirect-text span {
+  color: #2d6a4f;
+  cursor: pointer;
+  font-weight: 600;
+}
+.redirect-text span:hover {
+  text-decoration: underline;
+}
+.register-btn {
+  background: none;
+  border: none;
+  color: #1b4332;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.register-btn:hover {
+  color: #2d6a4f;
+  text-decoration: underline;
+}
