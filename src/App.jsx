@@ -1,11 +1,7 @@
 import React from "react";
 import { Routes, Route, Outlet, Navigate } from "react-router-dom";
 
-// ... (all your imports are correct)
-import AdminDashboard from "./admin/AdminDashboard";
-import AdminAnalytics from "./admin/AdminAnalytics";
-import AdminUsers from "./admin/AdminUsers";
-import AdminHarvests from "./admin/AdminHarvests";
+// USER + SHARED COMPONENTS
 import Register from "./components/Register";
 import HarvestForm from "./components/HarvestForm";
 import HarvestHistory from "./components/HarvestHistory";
@@ -13,7 +9,19 @@ import Login from "./components/Login";
 import Header from "./components/Header";
 import ProtectedRoute from "./components/ProtectedRoute";
 
-// ... (Your ProtectedLayout and Home components are perfect)
+// ADMIN COMPONENTS
+import AdminDashboard from "./admin/AdminDashboard";
+import AdminOverview from "./admin/AdminOverview";
+import AdminUsers from "./admin/AdminUsers";
+import AdminHarvests from "./admin/AdminHarvests";
+
+// ⭐ NEW — must be created or already exist
+import AdminHarvestForm from "./admin/AdminHarvestForm";
+import AdminHarvestHistory from "./admin/AdminHarvestHistory";
+
+/* -------------------------
+   SHARED PROTECTED LAYOUT
+------------------------- */
 const ProtectedLayout = () => (
   <>
     <Header />
@@ -30,24 +38,17 @@ const Home = () => (
   </div>
 );
 
-/**
- * Main App component
- */
+/* -------------------------
+          APP
+------------------------- */
 function App() {
   return (
     <Routes>
-      {/* --- PUBLIC ROUTES --- */}
-      {/* Group all public routes together */}
+      {/* PUBLIC ROUTES */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
-      {/* --- SHARED PROTECTED ROUTES (for Users & Admins) --- */}
-      {/*
-       * ✅ THE FIX IS HERE:
-       * We now allow both "USER" and "ADMIN" to access the
-       * main ProtectedLayout (Home, Report, History).
-       * This fixes the infinite redirect loop for Admins.
-       */}
+      {/* SHARED USER + ADMIN ROUTES */}
       <Route element={<ProtectedRoute allowedRoles={["USER", "ADMIN"]} />}>
         <Route element={<ProtectedLayout />}>
           <Route path="/" element={<Home />} />
@@ -56,24 +57,30 @@ function App() {
         </Route>
       </Route>
 
-      {/* --- ADMIN-ONLY PROTECTED ROUTES --- */}
-      {/* This block was already correct.
-          It ensures only "ADMIN" can access /admin/* routes.
-        */}
+      {/* ADMIN-ONLY ROUTES */}
       <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
         <Route path="/admin" element={<AdminDashboard />}>
-          <Route index element={<AdminAnalytics />} />
-          <Route path="overview" element={<AdminAnalytics />} />
+          {/* DEFAULT ADMIN HOME */}
+          <Route index element={<AdminOverview />} />
+
+          {/* ADMIN ROUTES */}
+          <Route path="overview" element={<AdminOverview />} />
+
+          {/* ⭐ ADMIN CAN SUBMIT REPORT LIKE USER */}
+          <Route path="report" element={<AdminHarvestForm />} />
+
+          {/* ⭐ ADMIN CAN VIEW HIS OWN HISTORY */}
+          <Route path="history" element={<AdminHarvestHistory />} />
+
           <Route path="harvests" element={<AdminHarvests />} />
           <Route path="users" element={<AdminUsers />} />
-          <Route path="*" element={<Navigate to="/admin" replace />} />
+
+          {/* CATCH ANY BAD ADMIN ROUTE */}
+          <Route path="*" element={<Navigate to="/admin/overview" replace />} />
         </Route>
       </Route>
 
-      {/* --- CATCH-ALL ROUTE --- */}
-      {/* Any unknown path redirects to the home page.
-          This must be the LAST route.
-        */}
+      {/* GLOBAL CATCH-ALL */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

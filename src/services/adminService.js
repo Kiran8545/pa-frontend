@@ -1,4 +1,6 @@
-// 1. Import the shared Axios instance
+// src/services/adminService.js
+
+// 1. Import Axios
 import axios from "axios";
 
 // 2. Configure the API client with base URL
@@ -23,7 +25,7 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 403) {
-      console.warn("⚠️ Token invalid or expired. Redirecting to login...");
+      console.warn("⚠️ Token expired or invalid. Redirecting to login...");
       localStorage.removeItem("token");
       window.location.href = "/login";
     }
@@ -32,59 +34,88 @@ apiClient.interceptors.response.use(
 );
 
 //
-// ------------------------------
+// ======================================================
 // ✅ ADMIN DASHBOARD ENDPOINTS
-// ------------------------------
+// ======================================================
 //
 
-// --- Dashboard / Analytics Stats ---
+// Get dashboard statistics
 export const getDashboardStats = () => {
-  return apiClient.get("/admin/dashboard/stats");
+  return apiClient.get("/admin/harvests/dashboard/stats");
+};
+
+// Get recent harvest submissions for dashboard
+export const getRecentAdminReports = () => {
+  return apiClient.get("/admin/harvests/recent");
 };
 
 //
-// ------------------------------
+// ======================================================
 // ✅ ADMIN HARVEST REPORT ENDPOINTS
-// ------------------------------
+// ======================================================
 //
 
-// --- Get all harvest reports ---
+// Get all reports
 export const getHarvestReports = () => {
   return apiClient.get("/admin/harvests");
 };
 
-// --- Get harvest reports by license tag ---
+// Get by license tag
 export const getHarvestsByLicense = (tagNumber) => {
   return apiClient.get(`/admin/harvests/license/${tagNumber}`);
 };
 
-// --- Approve a harvest report ---
+// Approve a report
 export const approveHarvestReport = (id) => {
   return apiClient.put(`/admin/harvests/${id}/approve`);
 };
 
-// --- Delete a harvest report ---
+// Delete report
 export const deleteHarvestReport = (id) => {
   return apiClient.delete(`/admin/harvests/${id}`);
 };
 
+// Update report
+export const updateReport = (id, data) => {
+  return apiClient.put(`/admin/harvests/${id}`, data);
+};
+
 //
-// ------------------------------
-// ✅ ADMIN USER MANAGEMENT ENDPOINTS
-// ------------------------------
+// ======================================================
+// ✅ ADMIN USER MANAGEMENT
+// ======================================================
 //
 
-// --- Get all users ---
+// Get all users
 export const getAllUsers = () => {
   return apiClient.get("/admin/users");
 };
 
-// --- Delete a user ---
+// Delete user
 export const deleteUser = (id) => {
   return apiClient.delete(`/admin/users/${id}`);
 };
 
-// --- Update user role ---
+// Update role
 export const updateUserRole = (id, role) => {
   return apiClient.put(`/admin/users/${id}/role`, { role });
 };
+
+//
+// ======================================================
+// DEFAULT EXPORT (optional)
+// ======================================================
+//
+export default {
+  getDashboardStats,
+  getRecentAdminReports,
+  getHarvestReports,
+  getHarvestsByLicense,
+  approveHarvestReport,
+  deleteHarvestReport,
+  updateReport,
+  getAllUsers,
+  deleteUser,
+  updateUserRole,
+};
+export const getAdminStats = getDashboardStats;

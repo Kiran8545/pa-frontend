@@ -1,89 +1,80 @@
 import React, { useState } from "react";
 import { submitHarvest } from "../services/harvestService";
 import { useNavigate } from "react-router-dom";
-import "./HarvestForm.css"; // Import the new CSS file
+import "./HarvestForm.css";
 import { useAuth } from "../context/AuthContext";
 
-// Helper function to get today's date in YYYY-MM-DD format
-const getTodayDate = () => {
-  const today = new Date();
-  return today.toISOString().split("T")[0];
-};
+// Helper: today's date (YYYY-MM-DD)
+const getTodayDate = () => new Date().toISOString().split("T")[0];
 
 const HarvestForm = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+
   const [formData, setFormData] = useState({
     harvestDate: getTodayDate(),
-    harvestTime: "", // <-- ADDED
+    harvestTime: "",
     gameType: "",
     species: "",
     wildlifeManagementUnit: "",
     county: "",
     sex: "",
-    harvestMethod: "",
+    harvestMethod: "", // ⭐ your method lives here
     weight: "",
     antlerPoints: "",
     harvestLocation: "",
-    licenseTagNumber: "", // <-- ADDED
+    licenseTagNumber: "",
     additionalNotes: "",
   });
-  if (!user) {
-  return <p style={{ padding: "20px" }}>Loading user info...</p>;
-}
 
   const [error, setError] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  if (!user) {
+    return <p style={{ padding: "20px" }}>Loading user info...</p>;
+  }
+
+  // Universal form change handler
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  // SUBMIT HANDLER
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
     setIsSubmitting(true);
 
-    // --- FIX START: Combine Date and Time for the backend ---
-
-    // 1. Create a copy of the data to modify
+    // ⭐ Combine date + time properly
     const dataToSend = { ...formData };
 
-    // 2. Combine date and time into the 'harvestTime' field
     if (dataToSend.harvestTime) {
-      // If user provided a time, combine them
       dataToSend.harvestTime = `${dataToSend.harvestDate}T${dataToSend.harvestTime}`;
     } else {
-      // If time is empty, send the date at midnight
       dataToSend.harvestTime = `${dataToSend.harvestDate}T00:00:00`;
     }
 
-    // 3. Delete the now-redundant harvestDate field
-    delete dataToSend.harvestDate;
-
-    // --- FIX END ---
+    delete dataToSend.harvestDate; // remove extra field
 
     try {
-      // 4. Send the modified dataToSend object
       const response = await submitHarvest(dataToSend);
       setConfirmation(response.data.confirmationNumber);
     } catch (err) {
+      console.error(err);
       setError(
         "Failed to submit report. Please check your data and try again."
       );
-      console.error(err);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleCancel = () => {
-    navigate("/"); // Navigate home or to history
-  };
+  // CANCEL
+  const handleCancel = () => navigate("/");
 
-  // Show confirmation screen
+  // SHOW CONFIRMATION
   if (confirmation) {
     return (
       <div className="confirmation-screen">
@@ -101,17 +92,17 @@ const HarvestForm = () => {
     );
   }
 
-  // Show the form
+  // SHOW FORM
   return (
     <form onSubmit={handleSubmit} className="harvest-form-container">
       <div className="form-header">
         <h2>Report Your Harvest</h2>
-        <p>Please provide accurate information about your harvest</p>
+        <p>Please provide accurate information about your harvest.</p>
       </div>
 
       {error && <p className="error-message">{error}</p>}
 
-      {/* --- MODIFIED ROW --- */}
+      {/* DATE + TIME */}
       <div className="form-row">
         <div className="form-group">
           <label htmlFor="harvestDate">Harvest Date *</label>
@@ -124,10 +115,10 @@ const HarvestForm = () => {
             required
           />
         </div>
-        {/* --- FIELD ADDED HERE --- */}
+
         <div className="form-group">
           <label htmlFor="harvestTime">
-            Harvest Time <span className="optional">- Optional</span>
+            Harvest Time <span className="optional">Optional</span>
           </label>
           <input
             type="time"
@@ -139,6 +130,7 @@ const HarvestForm = () => {
         </div>
       </div>
 
+      {/* GAME TYPE + SPECIES */}
       <div className="form-row">
         <div className="form-group">
           <label htmlFor="gameType">Game Type *</label>
@@ -155,6 +147,7 @@ const HarvestForm = () => {
             <option value="Furbearer">Furbearer</option>
           </select>
         </div>
+
         <div className="form-group">
           <label htmlFor="species">Species *</label>
           <select
@@ -173,11 +166,10 @@ const HarvestForm = () => {
         </div>
       </div>
 
+      {/* WMU + COUNTY */}
       <div className="form-row">
         <div className="form-group">
-          <label htmlFor="wildlifeManagementUnit">
-            Wildlife Management Unit (WMU) *
-          </label>
+          <label htmlFor="wildlifeManagementUnit">WMU *</label>
           <select
             id="wildlifeManagementUnit"
             name="wildlifeManagementUnit"
@@ -191,9 +183,9 @@ const HarvestForm = () => {
             <option value="2A">2A</option>
             <option value="2G">2G</option>
             <option value="4C">4C</option>
-            {/* ... add all other WMUs ... */}
           </select>
         </div>
+
         <div className="form-group">
           <label htmlFor="county">County *</label>
           <select
@@ -207,15 +199,15 @@ const HarvestForm = () => {
             <option value="Adams">Adams</option>
             <option value="Allegheny">Allegheny</option>
             <option value="Armstrong">Armstrong</option>
-            <option value_comment="Beaver">Beaver</option>
+            <option value="Beaver">Beaver</option>
             <option value="Bedford">Bedford</option>
             <option value="Centre">Centre</option>
             <option value="Dauphin">Dauphin</option>
-            {/* ... add all other counties ... */}
           </select>
         </div>
       </div>
 
+      {/* SEX + METHOD */}
       <div className="form-row">
         <div className="form-group">
           <label htmlFor="sex">Sex *</label>
@@ -232,6 +224,7 @@ const HarvestForm = () => {
             <option value="Unknown">Unknown</option>
           </select>
         </div>
+
         <div className="form-group">
           <label htmlFor="harvestMethod">Harvest Method *</label>
           <select
@@ -250,11 +243,10 @@ const HarvestForm = () => {
         </div>
       </div>
 
+      {/* WEIGHT + ANTLER POINTS */}
       <div className="form-row">
         <div className="form-group">
-          <label htmlFor="weight">
-            Weight (lbs) <span className="optional">- Optional</span>
-          </label>
+          <label htmlFor="weight">Weight (lbs)</label>
           <input
             type="number"
             id="weight"
@@ -264,21 +256,20 @@ const HarvestForm = () => {
             placeholder="Enter weight"
           />
         </div>
+
         <div className="form-group">
-          <label htmlFor="antlerPoints">
-            Antler Points <span className="optional">- Optional</span>
-          </label>
+          <label htmlFor="antlerPoints">Antler Points</label>
           <input
             type="number"
             id="antlerPoints"
             name="antlerPoints"
             value={formData.antlerPoints}
             onChange={handleChange}
-            placeholder="Number of points"
           />
         </div>
       </div>
 
+      {/* LOCATION */}
       <div className="form-row">
         <div className="form-group" style={{ flexBasis: "100%" }}>
           <label htmlFor="harvestLocation">Harvest Location *</label>
@@ -294,11 +285,11 @@ const HarvestForm = () => {
         </div>
       </div>
 
-      {/* --- NEW ROW ADDED --- */}
+      {/* LICENSE TAG */}
       <div className="form-row">
-        <div className="form-group" style={{ flexBasis: "1s00%" }}>
+        <div className="form-group" style={{ flexBasis: "100%" }}>
           <label htmlFor="licenseTagNumber">
-            License Tag Number <span className="optional">- Optional</span>
+            License Tag Number <span className="optional">Optional</span>
           </label>
           <input
             type="text"
@@ -311,11 +302,10 @@ const HarvestForm = () => {
         </div>
       </div>
 
+      {/* NOTES */}
       <div className="form-row">
         <div className="form-group" style={{ flexBasis: "100%" }}>
-          <label htmlFor="additionalNotes">
-            Additional Notes <span className="optional">- Optional</span>
-          </label>
+          <label htmlFor="additionalNotes">Additional Notes</label>
           <textarea
             id="additionalNotes"
             name="additionalNotes"
@@ -326,6 +316,7 @@ const HarvestForm = () => {
         </div>
       </div>
 
+      {/* ACTION BUTTONS */}
       <div className="form-actions">
         <button
           type="button"
@@ -334,6 +325,7 @@ const HarvestForm = () => {
         >
           Cancel
         </button>
+
         <button
           type="submit"
           className="form-button submit-btn"

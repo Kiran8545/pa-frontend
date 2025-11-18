@@ -1,5 +1,6 @@
 // src/admin/AdminNavbar.jsx
 import React from "react";
+import { NavLink } from "react-router-dom";
 import "./Admin.css";
 
 const AdminNavbar = () => {
@@ -7,7 +8,20 @@ const AdminNavbar = () => {
 
   return (
     <header className="admin-navbar">
-      <h3>Welcome, Admin</h3>
+      <div className="admin-navbar-left">
+        <h3>Admin Panel</h3>
+
+        {/* ⭐ Admin navigation */}
+        <nav className="admin-nav-links">
+          <NavLink to="/admin/overview">Overview</NavLink>
+          <NavLink to="/admin/report">Report Harvest</NavLink>
+          <NavLink to="/admin/history">Harvest History</NavLink>
+          <NavLink to="/admin/harvests">All Reports</NavLink>
+          <NavLink to="/admin/users">Users</NavLink>
+        </nav>
+      </div>
+
+      {/* ⭐ Admin profile section */}
       <div className="admin-profile">
         <span className="admin-email">{adminEmail}</span>
         <img

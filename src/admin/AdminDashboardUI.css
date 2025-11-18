@@ -1,0 +1,104 @@
+.admin-dashboard-container {
+  padding: 20px;
+}
+
+/* TOP CARDS */
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.dash-card {
+  padding: 20px;
+  border-radius: 14px;
+  color: white;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+}
+
+.dash-card h3 {
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+.dash-card h1 {
+  font-size: 36px;
+  margin: 10px 0;
+}
+
+.dash-card p {
+  opacity: 0.8;
+  font-size: 14px;
+}
+
+/* Colors */
+.blue {
+  background: linear-gradient(135deg, #007bff, #00a6ff);
+}
+.pink {
+  background: linear-gradient(135deg, #ff2e75, #ff629c);
+}
+.purple {
+  background: linear-gradient(135deg, #7a39ff, #a167ff);
+}
+.orange {
+  background: linear-gradient(135deg, #ff7a00, #ff9540);
+}
+
+/* RECENT SUBMISSIONS */
+.recent-submissions-card {
+  background: white;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
+}
+
+.recent-submissions-card h2 {
+  margin-bottom: 18px;
+}
+
+/* TABLE */
+.recent-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.recent-table th {
+  background: #faf6ff;
+  padding: 14px;
+  text-align: left;
+  font-weight: 600;
+  color: #4a237a;
+}
+
+.recent-table td {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.wmu-pill {
+  background: #ede3ff;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+/* Eye button */
+.table-eye-btn {
+  background: white;
+  border: 1px solid #ccc;
+  padding: 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.table-eye-btn:hover {
+  background: #f4f4f4;
+}
+
+.empty-row {
+  text-align: center;
+  padding: 20px;
+  color: gray;
+}

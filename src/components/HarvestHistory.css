@@ -1,0 +1,67 @@
+.history-wrapper {
+  padding: 30px;
+  background: linear-gradient(to bottom, #eacbff, #f7c6e8);
+  border-radius: 10px;
+  min-height: 90vh;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.new-report-btn {
+  background: #1b3d0b;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+.history-empty-box {
+  padding: 40px;
+  background: white;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.submit-first-btn {
+  margin-top: 10px;
+  background: #1b3d0b;
+  color: white;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.history-table th {
+  background: #f0f0f0;
+  padding: 12px;
+  text-align: left;
+}
+
+.history-table td {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+}
+
+.delete-btn {
+  background: red;
+  color: white;
+  padding: 5px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
